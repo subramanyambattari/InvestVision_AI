@@ -1,0 +1,27 @@
+import { NextResponse } from "next/server";
+
+/**
+ * Standardized API Response Helpers
+ * Ensures a consistent JSON structure across all endpoints.
+ */
+
+export function successResponse<T>(data: T, status = 200) {
+  return NextResponse.json(
+    {
+      success: true,
+      data,
+    },
+    { status }
+  );
+}
+
+export function errorResponse(message: string, status = 500, details?: any) {
+  return NextResponse.json(
+    {
+      success: false,
+      error: message,
+      ...(details && { details }),
+    },
+    { status }
+  );
+}
