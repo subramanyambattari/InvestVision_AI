@@ -1,0 +1,42 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Recommendation {
+  INVEST
+  PASS
+}
+
+model InvestmentAnalysis {
+  id              String         @id @default(cuid())
+  companyName     String
+  ticker          String?
+  investmentScore Int            // 0-100 score
+  confidence      Int            // 0-100 AI confidence level
+  
+  // High-level analysis
+  summary         String         @db.Text
+  newsSummary     String         @db.Text
+  futureOutlook   String         @db.Text
+  
+  // SWOT Analysis
+  strengths       String[]
+  weaknesses      String[]
+  opportunities   String[]
+  threats         String[]
+  
+  // Pros/Cons & Risks
+  pros            String[]
+  cons            String[]
+  risks           String[]
+
+  // Final Verdict
+  recommendation  Recommendation
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
