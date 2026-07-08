@@ -5,11 +5,16 @@ import prisma from "@/lib/db";
  * Strictly isolates Prisma queries from Next.js HTTP routes.
  */
 
-export async function saveInvestmentAnalysis(companyName: string, ticker: string | null, aiData: any) {
+export async function saveInvestmentAnalysis(
+  companyName: string, 
+  ticker: string | null, 
+  aiData: any,
+  profileData?: any
+) {
   return await prisma.investmentAnalysis.create({
     data: {
       companyName,
-      ticker,
+      ticker: profileData?.ticker || ticker,
       investmentScore: aiData.investmentScore,
       confidence: aiData.confidence,
       summary: aiData.companyOverview + "\n\n" + aiData.businessSummary, // Combine overviews
@@ -23,6 +28,13 @@ export async function saveInvestmentAnalysis(companyName: string, ticker: string
       cons: aiData.cons,
       risks: aiData.risks,
       recommendation: aiData.recommendation,
+      // Finnhub & Logo.dev Metadata
+      logoUrl: profileData?.logoUrl || null,
+      exchange: profileData?.exchange || null,
+      country: profileData?.country || null,
+      website: profileData?.website || null,
+      price: profileData?.price ? parseFloat(profileData.price) : null,
+      industry: profileData?.industry || null,
     },
   });
 }

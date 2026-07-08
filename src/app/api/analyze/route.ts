@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { generateInvestmentReport } from "@/services/ai-service";
 import { saveInvestmentAnalysis } from "@/services/history-service";
+import { getCompanyProfile } from "@/services/finnhub-service";
 import { successResponse, errorResponse } from "@/lib/api-response";
 
 // Zod validation for incoming request
@@ -22,15 +23,29 @@ export async function POST(request: NextRequest) {
 
     const { companyName, ticker } = parsed.data;
 
-    // 2. Generate AI Report (This orchestrates Tavily + LangChain + Gemini internally)
-    const reportResult = await generateInvestmentReport(companyName);
+    // 2. Fetch Finnhub Company Profile & Logo
+    const companyProfile = await getCompanyProfile(companyName);
+
+    // If company cannot be found on Finnhub, block analysis of non-public companies
+    if (!companyProfile) {
+      return errorResponse("Company not found. Please search for a valid public company name or stock ticker (e.g. Apple, TSLA, NVIDIA).", 404);
+    }
+
+    // 3. Generate AI Report (This orchestrates Tavily + LangChain + Gemini internally)
+    const resolvedName = companyProfile.companyName;
+    const reportResult = await generateInvestmentReport(resolvedName, companyProfile);
     
     if (!reportResult.success || !reportResult.data) {
       return errorResponse(reportResult.error || "AI generation failed", 500, reportResult.details);
     }
 
-    // 3. Automatically Save to PostgreSQL
-    const savedRecord = await saveInvestmentAnalysis(companyName, ticker || null, reportResult.data);
+    // 4. Automatically Save to PostgreSQL (Including all profile & logo metadata)
+    const savedRecord = await saveInvestmentAnalysis(
+      resolvedName, 
+      companyProfile?.ticker || ticker || null, 
+      reportResult.data,
+      companyProfile
+    );
 
     // 4. Return Saved Record
     return successResponse(savedRecord, 201);

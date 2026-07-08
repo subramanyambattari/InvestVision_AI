@@ -10,6 +10,7 @@ export const investmentInstructionPrompt = new PromptTemplate({
 Your objective is to provide a comprehensive, brutally honest, data-driven investment report for a given company.
 
 You must base your analysis significantly on the provided real-time search results, combined with your underlying knowledge.
+Keep text fields (companyOverview, businessSummary, futureOutlook, latestNewsSummary) concise (around 3-4 analytical sentences per field) to maintain high readability and density.
 
 COMPANY TO ANALYZE: {companyName}
 
@@ -27,8 +28,5 @@ INSTRUCTIONS:
 FORMATTING REQUIREMENTS:
 {format_instructions}
 `,
-  inputVariables: ["companyName", "search_results"],
-  partialVariables: {
-    format_instructions: "", 
-  },
+  inputVariables: ["companyName", "search_results", "format_instructions"],
 });

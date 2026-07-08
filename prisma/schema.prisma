@@ -18,6 +18,14 @@ model InvestmentAnalysis {
   investmentScore Int            // 0-100 score
   confidence      Int            // 0-100 AI confidence level
   
+  // Finnhub & Logo.dev Metadata
+  logoUrl         String?
+  exchange        String?
+  country         String?
+  website         String?
+  price           Float?
+  industry        String?
+  
   // High-level analysis
   summary         String         @db.Text
   newsSummary     String         @db.Text

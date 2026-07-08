@@ -1,12 +1,6 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Navbar } from "@/components/layout/Navbar";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "InvestVision Pro | AI Investment Research",
@@ -18,11 +12,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // We apply dark mode globally to mimic the premium Apple/Linear feel by default 
-  // (In a real app, we'd use next-themes for toggling, but we'll force a premium dark theme for now)
   return (
-    <html lang="en" className={`${inter.variable} dark antialiased`}>
+    <html lang="en" className="dark antialiased">
       <body className="min-h-screen flex flex-col bg-background text-foreground font-sans selection:bg-primary/30">
+        <Navbar />
         {children}
       </body>
     </html>

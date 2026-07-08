@@ -1,11 +1,33 @@
-"use client";
-
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { useInvestStore } from "@/store/useInvestStore";
+import { Loader2 } from "lucide-react";
 
 export function DashboardSkeleton() {
+  const { loadingStage } = useInvestStore();
+
   return (
     <div className="space-y-8 w-full max-w-7xl mx-auto p-4 md:p-8 animate-in fade-in duration-500">
+      
+      {/* Premium AI Progress Stages Overlay Card */}
+      <Card className="bg-primary/5 border-primary/20 backdrop-blur-md overflow-hidden relative">
+        <div className="absolute top-0 left-0 h-1 bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 w-[70%] animate-pulse" />
+        <CardContent className="py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+            <div>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">AI Analysis Pipeline</p>
+              <h3 className="text-lg font-medium text-foreground mt-0.5">{loadingStage || "Synthesizing market intelligence..."}</h3>
+            </div>
+          </div>
+          <div className="flex gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-primary animate-ping" />
+            <span className="h-2 w-2 rounded-full bg-primary/40" />
+            <span className="h-2 w-2 rounded-full bg-primary/20" />
+          </div>
+        </CardContent>
+      </Card>
+
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border/40 pb-6">
         <div>

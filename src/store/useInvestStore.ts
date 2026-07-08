@@ -4,6 +4,7 @@ interface InvestState {
   // Current Analysis State
   currentAnalysis: any | null;
   isLoading: boolean;
+  loadingStage: string | null;
   error: string | null;
   
   // History State
@@ -21,6 +22,7 @@ interface InvestState {
 export const useInvestStore = create<InvestState>((set, get) => ({
   currentAnalysis: null,
   isLoading: false,
+  loadingStage: null,
   error: null,
   
   history: [],
@@ -45,11 +47,28 @@ export const useInvestStore = create<InvestState>((set, get) => ({
   },
 
   analyzeCompany: async (companyName: string, router: any) => {
+    let stageInterval: any;
     try {
-      set({ isLoading: true, error: null, currentAnalysis: null });
+      set({ isLoading: true, loadingStage: "Searching latest market news...", error: null, currentAnalysis: null });
       
-      // Navigate to dashboard immediately to show the loading skeleton
+      // Navigate to dashboard immediately to show the loading skeleton/stages
       router.push("/dashboard");
+
+      const stages = [
+        "Analyzing financials & balance sheets...",
+        "Synthesizing key insights with Gemini 2.5...",
+        "Evaluating SWOT elements...",
+        "Finalizing investment recommendation...",
+        "Saving report to secure ledger..."
+      ];
+      
+      let stageIdx = 0;
+      stageInterval = setInterval(() => {
+        if (stageIdx < stages.length) {
+          set({ loadingStage: stages[stageIdx] });
+          stageIdx++;
+        }
+      }, 3500); // Transition stages every 3.5s
 
       const response = await fetch("/api/analyze", {
         method: "POST",
@@ -57,21 +76,25 @@ export const useInvestStore = create<InvestState>((set, get) => ({
         body: JSON.stringify({ companyName }),
       });
 
+      clearInterval(stageInterval);
+
       const data = await response.json();
 
       if (!response.ok || !data.success) {
         throw new Error(data.error || "Failed to analyze company");
       }
 
-      set({ currentAnalysis: data.data, isLoading: false });
+      set({ currentAnalysis: data.data, isLoading: false, loadingStage: null });
       
       // Automatically refresh history in the background after a successful save
       get().fetchHistory();
 
     } catch (err: any) {
+      if (stageInterval) clearInterval(stageInterval);
       set({ 
         error: err.message || "A network error occurred. Please try again.", 
-        isLoading: false 
+        isLoading: false,
+        loadingStage: null
       });
     }
   },
