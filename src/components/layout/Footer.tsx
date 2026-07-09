@@ -12,13 +12,13 @@ export function Footer() {
         </div>
         
         <div className="flex items-center gap-6 text-sm font-medium text-muted-foreground">
-          <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
+          <a href="https://github.com/subramanyambattari" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
             GitHub
           </a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
+          <a href="https://www.linkedin.com/in/subramanyam-battari/" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
             LinkedIn
           </a>
-          <a href="#" className="hover:text-foreground transition-colors">
+          <a href="https://www.subramanyam.live/" target="_blank" rel="noreferrer" className="hover:text-foreground transition-colors">
             Portfolio
           </a>
           <div className="h-4 w-[1px] bg-border/60" />

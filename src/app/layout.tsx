@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Navbar } from "@/components/layout/Navbar";
+import { AppLayout } from "@/components/layout/AppLayout";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,8 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark antialiased">
       <body className="min-h-screen flex flex-col bg-background text-foreground font-sans selection:bg-primary/30">
-        <Navbar />
-        {children}
+        <AppLayout>{children}</AppLayout>
       </body>
     </html>
   );
