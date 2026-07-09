@@ -18,7 +18,15 @@ import {
   ArrowRight,
   TrendingUp,
   X,
-  Loader2
+  Loader2,
+  Briefcase,
+  Star,
+  Newspaper,
+  ShieldAlert,
+  Landmark,
+  Settings,
+  Bell,
+  MessageSquare
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -36,6 +44,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   // Command palette state
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  // Right side Drawers
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [copilotOpen, setCopilotOpen] = useState(false);
   
   const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading } = useInvestStore();
 
@@ -56,23 +67,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // If we are on the landing page, keep the centered top nav layout
-  if (pathname === "/") {
-    return (
-      <div className="relative min-h-screen flex flex-col">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-      </div>
-    );
-  }
-
   const handleRecentClick = (analysis: any) => {
     setCurrentAnalysis(analysis);
     router.push("/dashboard");
     setMobileOpen(false);
   };
 
-  const recentAnalyses = history.slice(0, 5);
+  const recentAnalyses = Array.isArray(history) ? history.slice(0, 5) : [];
 
   return (
     <div className="relative min-h-screen flex bg-background text-foreground transition-all duration-300">
@@ -131,12 +132,61 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
 
         {/* Primary nav links */}
-        <nav className="flex-1 px-3 py-4 space-y-1.5 overflow-y-auto">
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           <SidebarLink 
             href="/dashboard" 
             icon={<LayoutDashboard className="h-4 w-4" />} 
             label="Dashboard" 
             active={pathname === "/dashboard"} 
+            collapsed={!sidebarOpen} 
+          />
+          <SidebarLink 
+            href="/research" 
+            icon={<Sparkles className="h-4 w-4" />} 
+            label="AI Research" 
+            active={pathname === "/research"} 
+            collapsed={!sidebarOpen} 
+          />
+          <SidebarLink 
+            href="/screener" 
+            icon={<Search className="h-4 w-4" />} 
+            label="Market Scanner" 
+            active={pathname === "/screener"} 
+            collapsed={!sidebarOpen} 
+          />
+          <SidebarLink 
+            href="/portfolio" 
+            icon={<Briefcase className="h-4 w-4" />} 
+            label="Portfolio" 
+            active={pathname === "/portfolio"} 
+            collapsed={!sidebarOpen} 
+          />
+          <SidebarLink 
+            href="/watchlist" 
+            icon={<Star className="h-4 w-4" />} 
+            label="Watchlist" 
+            active={pathname === "/watchlist"} 
+            collapsed={!sidebarOpen} 
+          />
+          <SidebarLink 
+            href="/news" 
+            icon={<Newspaper className="h-4 w-4" />} 
+            label="News Intelligence" 
+            active={pathname === "/news"} 
+            collapsed={!sidebarOpen} 
+          />
+          <SidebarLink 
+            href="/risk" 
+            icon={<ShieldAlert className="h-4 w-4" />} 
+            label="Risk Center" 
+            active={pathname === "/risk"} 
+            collapsed={!sidebarOpen} 
+          />
+          <SidebarLink 
+            href="/statements" 
+            icon={<Landmark className="h-4 w-4" />} 
+            label="Financials" 
+            active={pathname === "/statements"} 
             collapsed={!sidebarOpen} 
           />
           <SidebarLink 
@@ -147,10 +197,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             collapsed={!sidebarOpen} 
           />
           <SidebarLink 
-            href="/" 
-            icon={<Home className="h-4 w-4" />} 
-            label="New Analysis" 
-            active={pathname === "/"} 
+            href="/settings" 
+            icon={<Settings className="h-4 w-4" />} 
+            label="Settings" 
+            active={pathname === "/settings"} 
             collapsed={!sidebarOpen} 
           />
 
@@ -161,27 +211,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 Recent Analyses
               </span>
               <div className="space-y-1">
-                {recentAnalyses.map((analysis) => (
-                  <button
-                    key={analysis.id}
-                    onClick={() => handleRecentClick(analysis)}
-                    className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-all text-left group cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2 truncate">
-                      {analysis.logoUrl ? (
-                        <img src={analysis.logoUrl} className="h-4 w-4 rounded-sm object-contain" />
-                      ) : (
-                        <div className="h-4 w-4 rounded-sm bg-muted flex items-center justify-center font-bold text-[8px]">
-                          {analysis.symbol.slice(0, 2)}
-                        </div>
-                      )}
-                      <span className="truncate">{analysis.companyName}</span>
-                    </div>
-                    <span className="text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity bg-background px-1.5 py-0.5 rounded border border-border">
-                      {analysis.symbol}
-                    </span>
-                  </button>
-                ))}
+                {recentAnalyses.map((analysis) => {
+                  const displayTicker = analysis.ticker || "ST";
+                  return (
+                    <button
+                      key={analysis.id}
+                      onClick={() => handleRecentClick(analysis)}
+                      className="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-all text-left group cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 truncate">
+                        {analysis.logoUrl ? (
+                          <img src={analysis.logoUrl} className="h-4 w-4 rounded-sm object-contain" />
+                        ) : (
+                          <div className="h-4 w-4 rounded-sm bg-muted flex items-center justify-center font-bold text-[8px]">
+                            {displayTicker.slice(0, 2)}
+                          </div>
+                        )}
+                        <span className="truncate">{analysis.companyName}</span>
+                      </div>
+                      <span className="text-[10px] font-mono opacity-0 group-hover:opacity-100 transition-opacity bg-background px-1.5 py-0.5 rounded border border-border">
+                        {displayTicker}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -209,31 +262,44 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* 2. Mobile Drawer Navigation Header */}
-      <div className="flex flex-col flex-1 min-w-0">
-        <header className="md:hidden h-14 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 flex items-center justify-between px-4 z-20">
-          <Link href="/" className="flex items-center gap-1.5">
-            <span className="font-semibold text-sm tracking-tight text-foreground">
-              InvestVision <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 bg-clip-text text-transparent font-bold">Pro</span>
-            </span>
-          </Link>
-
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setCommandPaletteOpen(true)}
-              className="h-8 w-8 text-muted-foreground hover:text-foreground cursor-pointer"
-            >
-              <Search className="h-4.5 w-4.5" />
-            </Button>
+      {/* 2. Desktop Workspace Panel with Header */}
+      <div className="flex flex-col flex-1 min-w-0 h-screen">
+        {/* Top Header Bar for Desktop & Mobile */}
+        <header className="h-16 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 flex items-center justify-between px-4 md:px-8 z-20 flex-shrink-0">
+          <div className="flex items-center gap-4">
+            {/* Mobile menu trigger */}
             <Button
               variant="outline"
               size="sm"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="h-8 text-xs font-medium cursor-pointer"
+              className="md:hidden h-8 text-xs font-medium cursor-pointer"
             >
               Menu
+            </Button>
+            <div className="hidden md:block text-xs font-medium text-muted-foreground">
+              Workspace / <span className="text-foreground capitalize">{pathname.replace("/", "") || "Home"}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Notifications Bell Icon */}
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setNotificationsOpen(true)}
+              className="h-9 w-9 text-muted-foreground hover:text-foreground relative cursor-pointer"
+            >
+              <Bell className="h-4.5 w-4.5" />
+              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 animate-pulse" />
+            </Button>
+
+            {/* Copilot conversational toggle */}
+            <Button
+              variant="outline"
+              onClick={() => setCopilotOpen(true)}
+              className="h-9 px-3 text-xs font-semibold border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary flex gap-2 items-center rounded-xl cursor-pointer"
+            >
+              <MessageSquare className="h-4 w-4" /> AI Copilot
             </Button>
           </div>
         </header>
@@ -256,48 +322,77 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 </Button>
               </div>
 
-              <div className="space-y-4 flex-1">
+              <div className="space-y-3 flex-1 overflow-y-auto">
                 <Link
                   href="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 text-lg font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
                 >
                   <LayoutDashboard className="h-5 w-5" /> Dashboard
                 </Link>
                 <Link
+                  href="/research"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                >
+                  <Sparkles className="h-5 w-5" /> AI Research
+                </Link>
+                <Link
+                  href="/screener"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                >
+                  <Search className="h-5 w-5" /> Market Scanner
+                </Link>
+                <Link
+                  href="/portfolio"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                >
+                  <Briefcase className="h-5 w-5" /> Portfolio
+                </Link>
+                <Link
+                  href="/watchlist"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                >
+                  <Star className="h-5 w-5" /> Watchlist
+                </Link>
+                <Link
+                  href="/news"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                >
+                  <Newspaper className="h-5 w-5" /> News Intelligence
+                </Link>
+                <Link
+                  href="/risk"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                >
+                  <ShieldAlert className="h-5 w-5" /> Risk Center
+                </Link>
+                <Link
+                  href="/statements"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                >
+                  <Landmark className="h-5 w-5" /> Financials
+                </Link>
+                <Link
                   href="/history"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 text-lg font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
                 >
                   <History className="h-5 w-5" /> History
                 </Link>
                 <Link
-                  href="/"
+                  href="/settings"
                   onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-3 text-lg font-medium p-2.5 rounded-lg hover:bg-muted/80"
+                  className="flex items-center gap-3 text-base font-medium p-2.5 rounded-lg hover:bg-muted/80"
                 >
-                  <Home className="h-5 w-5" /> New Analysis
+                  <Settings className="h-5 w-5" /> Settings
                 </Link>
-
-                {recentAnalyses.length > 0 && (
-                  <div className="pt-8">
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider block mb-3">
-                      Recent Analyses
-                    </span>
-                    <div className="space-y-2">
-                      {recentAnalyses.map((analysis) => (
-                        <button
-                          key={analysis.id}
-                          onClick={() => handleRecentClick(analysis)}
-                          className="w-full flex items-center justify-between p-2.5 rounded-lg text-sm bg-muted/30 hover:bg-muted text-left cursor-pointer"
-                        >
-                          <span className="font-medium truncate">{analysis.companyName}</span>
-                          <Badge variant="outline">{analysis.symbol}</Badge>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
               </div>
 
               <div className="border-t border-border/40 pt-4 flex items-center gap-3">
@@ -314,7 +409,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         )}
 
         {/* 3. Main Workspace Area */}
-        <main className="flex-1 overflow-y-auto px-4 py-6 md:px-10 md:py-8">
+        <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8">
           {children}
         </main>
       </div>
@@ -329,6 +424,139 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         }}
         isLoading={isLoading}
       />
+
+      {/* 5. Notification Right Drawer slide-out */}
+      <NotificationDrawer isOpen={notificationsOpen} onClose={() => setNotificationsOpen(false)} />
+
+      {/* 6. AI Copilot Right Drawer slide-out */}
+      <CopilotDrawer isOpen={copilotOpen} onClose={() => setCopilotOpen(false)} />
+    </div>
+  );
+}
+
+// Side drawers implementation
+function NotificationDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end animate-in fade-in duration-200">
+      <div className="absolute inset-0 bg-background/40 backdrop-blur-xs" onClick={onClose} />
+      <div className="relative w-full max-w-sm border-l border-border bg-background/95 backdrop-blur-xl h-full shadow-2xl flex flex-col p-6 animate-in slide-in-from-right duration-300">
+        <div className="flex items-center justify-between border-b border-border/40 pb-4 mb-6">
+          <div className="flex items-center gap-2">
+            <Bell className="h-5 w-5 text-primary" />
+            <h3 className="font-semibold text-base">Alerts Center</h3>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 cursor-pointer">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+        <div className="flex-1 space-y-4 overflow-y-auto">
+          <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
+            <div className="flex justify-between items-start">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-green-500">Analysis Complete</span>
+              <span className="text-[9px] text-muted-foreground">Just now</span>
+            </div>
+            <p className="text-xs font-medium text-foreground">Tesla Inc. analysis generated successfully.</p>
+            <p className="text-[10px] text-muted-foreground">SWOT, risk scoring, and recommendation index updated.</p>
+          </div>
+          <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
+            <div className="flex justify-between items-start">
+              <span className="text-[10px] uppercase font-bold tracking-wider text-yellow-500">System Alert</span>
+              <span className="text-[9px] text-muted-foreground">2 hrs ago</span>
+            </div>
+            <p className="text-xs font-medium text-foreground">Watchlist changes detected.</p>
+            <p className="text-[10px] text-muted-foreground">NVIDIA Corp. price crossed target threshold of $120.00.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const [messages, setMessages] = useState<Array<{ sender: "user" | "bot"; text: string }>>([
+    { sender: "bot", text: "Hello! I am your AI Copilot. Ask me any questions about stock financials, competitor analysis, or report data. How can I help you today?" }
+  ]);
+  const [inputValue, setInputValue] = useState("");
+  const { currentAnalysis } = useInvestStore();
+
+  const handleSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputValue.trim()) return;
+
+    const userText = inputValue;
+    setMessages((prev) => [...prev, { sender: "user", text: userText }]);
+    setInputValue("");
+
+    // Simulate copilot logic
+    setTimeout(() => {
+      let botResponse = "I can analyze financial reports, SWOT segments, and calculate valuations. Could you please specify a public company name or request?";
+      
+      if (currentAnalysis) {
+        const name = currentAnalysis.companyName;
+        if (userText.toLowerCase().includes("why") || userText.toLowerCase().includes("recommend")) {
+          botResponse = `Our Gemini model recommends a verdict of ${currentAnalysis.recommendation} for ${name} with an overall Investment Score of ${currentAnalysis.investmentScore}/100. This is based on its core strengths like ${currentAnalysis.strengths?.[0] || "strong fundamentals"} against risks such as ${currentAnalysis.risks?.[0] || "market volatility"}.`;
+        } else if (userText.toLowerCase().includes("swot") || userText.toLowerCase().includes("strength")) {
+          botResponse = `SWOT analysis for ${name}:\n- Strength: ${currentAnalysis.strengths?.[0] || "N/A"}\n- Weakness: ${currentAnalysis.weaknesses?.[0] || "N/A"}\n- Opportunity: ${currentAnalysis.opportunities?.[0] || "N/A"}\n- Threat: ${currentAnalysis.threats?.[0] || "N/A"}`;
+        } else if (userText.toLowerCase().includes("competitor") || userText.toLowerCase().includes("compare")) {
+          botResponse = `In comparing ${name} against peers in the ${currentAnalysis.industry || "industry"} sector, its stock price sits at $${currentAnalysis.price?.toFixed(2) || "N/A"} with a Market Capitalization of $${currentAnalysis.marketCap ? (currentAnalysis.marketCap/1000).toFixed(2) + "B" : "N/A"}. Its cash reserves represent a safety buffer.`;
+        }
+      }
+      
+      setMessages((prev) => [...prev, { sender: "bot", text: botResponse }]);
+    }, 1000);
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end animate-in fade-in duration-200">
+      <div className="absolute inset-0 bg-background/40 backdrop-blur-xs" onClick={onClose} />
+      <div className="relative w-full max-w-md border-l border-border bg-background/95 backdrop-blur-xl h-full shadow-2xl flex flex-col p-6 animate-in slide-in-from-right duration-300">
+        <div className="flex items-center justify-between border-b border-border/40 pb-4 mb-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-5 w-5 text-primary animate-pulse" />
+            <h3 className="font-semibold text-base">AI Copilot Chat</h3>
+          </div>
+          <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 cursor-pointer">
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+
+        {currentAnalysis && (
+          <div className="mb-4 p-2.5 rounded-lg bg-primary/5 border border-primary/10 text-[10px] text-muted-foreground flex justify-between items-center">
+            <span>Context Stock: <strong className="text-foreground">{currentAnalysis.companyName} ({currentAnalysis.symbol})</strong></span>
+            <Badge className="text-[8px] h-4 bg-primary/10 text-primary">{currentAnalysis.recommendation}</Badge>
+          </div>
+        )}
+
+        <div className="flex-1 space-y-4 overflow-y-auto p-2 mb-4 scrollbar-thin">
+          {messages.map((m, idx) => (
+            <div key={idx} className={`flex flex-col ${m.sender === "user" ? "items-end" : "items-start"}`}>
+              <div className={`max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed ${
+                m.sender === "user" 
+                  ? "bg-primary text-primary-foreground rounded-tr-none" 
+                  : "bg-muted/60 text-foreground rounded-tl-none border border-border/40"
+              }`}>
+                {m.text}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <form onSubmit={handleSend} className="flex gap-2 border-t border-border/40 pt-4 flex-shrink-0">
+          <Input
+            type="text"
+            placeholder="Ask Copilot a question..."
+            value={inputValue}
+            onChange={(e) => setInputValue(e.target.value)}
+            className="flex-1 text-xs h-9 rounded-xl"
+          />
+          <Button type="submit" size="sm" className="h-9 px-4 rounded-xl cursor-pointer">
+            Send
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }
