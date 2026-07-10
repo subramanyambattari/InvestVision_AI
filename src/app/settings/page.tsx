@@ -1,26 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
+import { useInvestStore } from "@/store/useInvestStore";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { 
   Settings, 
   User, 
   Key, 
-  Bell, 
-  Shield, 
-  Check, 
-  Globe 
+  Check 
 } from "lucide-react";
 
 export default function SettingsPage() {
-  const [profile, setProfile] = useState({
-    name: "Subramanyam Battari",
-    email: "subramanyam@example.com",
-    role: "Lead Investment Analyst"
-  });
+  const { userProfile, updateUserProfile } = useInvestStore();
+  const [profile, setProfile] = useState(userProfile);
 
   const [keys, setKeys] = useState({
     finnhub: "d971ud9r01qr77dmcmh0d971ud9r...",
@@ -31,6 +25,7 @@ export default function SettingsPage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    updateUserProfile(profile);
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };

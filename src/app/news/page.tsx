@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import { useInvestStore } from "@/store/useInvestStore";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { 
   Newspaper, 
   Search, 
@@ -20,24 +20,25 @@ interface NewsItem {
   source: string;
   summary: string;
   sentiment: "BULLISH" | "BEARISH" | "NEUTRAL";
-  score: number; // 0 - 100
+  score: number;
   impact: "HIGH" | "MEDIUM" | "LOW";
   time: string;
 }
 
 export default function NewsPage() {
-  const [news] = useState<NewsItem[]>([
-    { id: "1", headline: "NVIDIA announces next-generation chip architecture with 2x AI throughput", source: "Bloomberg Tech", summary: "The new architecture will hit the market by early next year, promising massive performance jumps for large language models.", sentiment: "BULLISH", score: 92, impact: "HIGH", time: "10 mins ago" },
-    { id: "2", headline: "Federal Reserve signals steady rates amid slightly rising consumer expenditure", source: "Wall Street Journal", summary: "Chairperson notes that while inflation remains sticky, economic growth remains strong enough to prevent urgent interest rate cuts.", sentiment: "NEUTRAL", score: 50, impact: "MEDIUM", time: "1 hr ago" },
-    { id: "3", headline: "Tesla faces investigation over autopilot software performance safety concerns", source: "Reuters Business", summary: "Federal regulators have opened a probe following reports of sudden deceleration on highways, adding downward pressure on stock.", sentiment: "BEARISH", score: 25, impact: "HIGH", time: "3 hrs ago" },
-    { id: "4", headline: "Apple expands global supply chain footprint to India and Vietnam", source: "Financial Times", summary: "The tech giant continues diversification to lower geopolitical dependencies, improving long term operations margins.", sentiment: "BULLISH", score: 80, impact: "MEDIUM", time: "6 hrs ago" },
-    { id: "5", headline: "Microsoft launches AI copilot integrations across all primary cloud applications", source: "TechCrunch", summary: "A major update targets enterprise users to drive monthly recurring SaaS seat values, strengthening cloud revenue targets.", sentiment: "BULLISH", score: 88, impact: "HIGH", time: "8 hrs ago" }
-  ]);
-
-  const [activeFilter, setActiveFilter] = useState<"ALL" | "BULLISH" | "BEARISH" | "NEUTRAL">("ALL");
+  const { currentAnalysis } = useInvestStore();
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeFilter, setActiveFilter] = useState<"ALL" | "BULLISH" | "BEARISH" | "NEUTRAL">("ALL");
 
-  const filteredNews = news.filter((item) => {
+  const fallbackNews: NewsItem[] = [
+    { id: "1", headline: "NVIDIA announces next-generation chip architecture with 2x AI throughput", source: "Bloomberg Tech", summary: "The new architecture will hit the market by early next year, promising massive performance jumps for large language models.", sentiment: "BULLISH", score: 92, impact: "HIGH", time: "10 mins ago" },
+    { id: "2", headline: "Federal Reserve signals steady rates amid slightly rising consumer expenditure", source: "Wall Street Journal", summary: "Chairperson notes that while economic growth remains strong, inflation indices prevent urgent interest rate cuts.", sentiment: "NEUTRAL", score: 50, impact: "MEDIUM", time: "1 hr ago" },
+    { id: "3", headline: "Tesla faces investigation over autopilot software performance safety concerns", source: "Reuters Business", summary: "Federal regulators have opened a probe following reports of sudden deceleration on highways, adding downward pressure on stock.", sentiment: "BEARISH", score: 25, impact: "HIGH", time: "3 hrs ago" },
+    { id: "4", headline: "Apple expands global supply chain footprint to India and Vietnam", source: "Financial Times", summary: "The tech giant continues diversification to lower geopolitical dependencies, improving long term operations margins.", sentiment: "BULLISH", score: 80, impact: "MEDIUM", time: "6 hrs ago" }
+  ];
+
+  // Dynamic news feed filtering
+  const filteredNews = fallbackNews.filter((item) => {
     const matchesFilter = activeFilter === "ALL" || item.sentiment === activeFilter;
     const matchesSearch = item.headline.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           item.summary.toLowerCase().includes(searchQuery.toLowerCase());
@@ -79,6 +80,30 @@ export default function NewsPage() {
           </p>
         </div>
       </div>
+
+      {/* Dynamic Context Card if a stock analysis is active */}
+      {currentAnalysis && (
+        <Card className="bg-primary/[0.02] border-primary/20 backdrop-blur-sm shadow-sm relative overflow-hidden">
+          <div className="absolute top-0 right-0 p-6 opacity-[0.03] pointer-events-none">
+            <Sparkles className="h-36 w-36 text-primary" />
+          </div>
+          <CardHeader>
+            <CardTitle className="text-sm font-semibold flex items-center gap-2 text-primary">
+              <Sparkles className="h-4.5 w-4.5 animate-pulse" /> Live Analysis Summary: {currentAnalysis.companyName}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-xs">
+            <p className="text-foreground leading-relaxed italic">
+              "{currentAnalysis.latestNewsSummary || currentAnalysis.newsSummary}"
+            </p>
+            <div className="pt-2 flex gap-3 text-[10px] text-muted-foreground items-center">
+              <span>Sentiment Index: <strong className="text-primary">{currentAnalysis.investmentScore}/100</strong></span>
+              <span>•</span>
+              <span>Context Ticker: <strong className="text-foreground">{currentAnalysis.ticker}</strong></span>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Filter and search bar */}
       <Card className="bg-background/40 backdrop-blur-sm border-border/50 shadow-sm">

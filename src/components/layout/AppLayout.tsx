@@ -48,7 +48,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [copilotOpen, setCopilotOpen] = useState(false);
   
-  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading } = useInvestStore();
+  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading, userProfile } = useInvestStore();
+
+  const getInitials = (name: string) => {
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2) || "SB";
+  };
 
   // Load history on mount to feed the sidebar "Recent Analyses" list
   useEffect(() => {
@@ -246,16 +255,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {sidebarOpen ? (
               <div className="flex items-center gap-2">
                 <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold font-mono">
-                  SB
+                  {getInitials(userProfile.name)}
                 </div>
                 <div className="text-left">
-                  <p className="text-xs font-semibold truncate max-w-[120px]">Subramanyam B.</p>
-                  <p className="text-[9px] text-muted-foreground/80 truncate max-w-[120px]">Analyst Pro</p>
+                  <p className="text-xs font-semibold truncate max-w-[120px]">{userProfile.name}</p>
+                  <p className="text-[9px] text-muted-foreground/80 truncate max-w-[120px]">{userProfile.role}</p>
                 </div>
               </div>
             ) : (
               <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold font-mono mx-auto">
-                SB
+                {getInitials(userProfile.name)}
               </div>
             )}
           </div>
@@ -266,7 +275,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <div className="flex flex-col flex-1 min-w-0 h-screen">
         {/* Top Header Bar for Desktop & Mobile */}
         <header className="h-16 border-b border-border/40 bg-background/80 backdrop-blur-md sticky top-0 flex items-center justify-between px-4 md:px-8 z-20 flex-shrink-0">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 flex-shrink-0">
             {/* Mobile menu trigger */}
             <Button
               variant="outline"
@@ -279,6 +288,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="hidden md:block text-xs font-medium text-muted-foreground">
               Workspace / <span className="text-foreground capitalize">{pathname.replace("/", "") || "Home"}</span>
             </div>
+          </div>
+
+          {/* Central Header Search Bar Trigger */}
+          <div className="hidden md:flex flex-1 max-w-md mx-6">
+            <Button
+              variant="outline"
+              onClick={() => setCommandPaletteOpen(true)}
+              className="w-full h-9 justify-start text-muted-foreground text-xs font-normal border-border/50 bg-muted/20 hover:bg-muted/40 transition-all rounded-xl cursor-pointer"
+            >
+              <Search className="h-4 w-4 mr-2" />
+              <span>Search stocks, tickers or metrics...</span>
+              <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-background px-1.5 font-mono text-[9px] font-medium text-muted-foreground shadow-sm">
+                Ctrl K
+              </kbd>
+            </Button>
           </div>
 
           <div className="flex items-center gap-3">
@@ -397,11 +421,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
               <div className="border-t border-border/40 pt-4 flex items-center gap-3">
                 <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white font-bold font-mono">
-                  SB
+                  {getInitials(userProfile.name)}
                 </div>
                 <div className="text-left">
-                  <p className="text-sm font-semibold">Subramanyam B.</p>
-                  <p className="text-xs text-muted-foreground">Analyst Pro</p>
+                  <p className="text-sm font-semibold">{userProfile.name}</p>
+                  <p className="text-xs text-muted-foreground">{userProfile.role}</p>
                 </div>
               </div>
             </div>
@@ -478,6 +502,7 @@ function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
     { sender: "bot", text: "Hello! I am your AI Copilot. Ask me any questions about stock financials, competitor analysis, or report data. How can I help you today?" }
   ]);
   const [inputValue, setInputValue] = useState("");
+  const [isTyping, setIsTyping] = useState(false);
   const { currentAnalysis } = useInvestStore();
 
   const handleSend = async (e: React.FormEvent) => {
@@ -487,24 +512,32 @@ function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
     const userText = inputValue;
     setMessages((prev) => [...prev, { sender: "user", text: userText }]);
     setInputValue("");
+    setIsTyping(true);
 
-    // Simulate copilot logic
-    setTimeout(() => {
-      let botResponse = "I can analyze financial reports, SWOT segments, and calculate valuations. Could you please specify a public company name or request?";
-      
-      if (currentAnalysis) {
-        const name = currentAnalysis.companyName;
-        if (userText.toLowerCase().includes("why") || userText.toLowerCase().includes("recommend")) {
-          botResponse = `Our Gemini model recommends a verdict of ${currentAnalysis.recommendation} for ${name} with an overall Investment Score of ${currentAnalysis.investmentScore}/100. This is based on its core strengths like ${currentAnalysis.strengths?.[0] || "strong fundamentals"} against risks such as ${currentAnalysis.risks?.[0] || "market volatility"}.`;
-        } else if (userText.toLowerCase().includes("swot") || userText.toLowerCase().includes("strength")) {
-          botResponse = `SWOT analysis for ${name}:\n- Strength: ${currentAnalysis.strengths?.[0] || "N/A"}\n- Weakness: ${currentAnalysis.weaknesses?.[0] || "N/A"}\n- Opportunity: ${currentAnalysis.opportunities?.[0] || "N/A"}\n- Threat: ${currentAnalysis.threats?.[0] || "N/A"}`;
-        } else if (userText.toLowerCase().includes("competitor") || userText.toLowerCase().includes("compare")) {
-          botResponse = `In comparing ${name} against peers in the ${currentAnalysis.industry || "industry"} sector, its stock price sits at $${currentAnalysis.price?.toFixed(2) || "N/A"} with a Market Capitalization of $${currentAnalysis.marketCap ? (currentAnalysis.marketCap/1000).toFixed(2) + "B" : "N/A"}. Its cash reserves represent a safety buffer.`;
+    try {
+      const response = await fetch("/api/copilot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: userText,
+          history: messages,
+          context: currentAnalysis
+        })
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.data?.text) {
+          setMessages((prev) => [...prev, { sender: "bot", text: data.data.text }]);
+          return;
         }
       }
-      
-      setMessages((prev) => [...prev, { sender: "bot", text: botResponse }]);
-    }, 1000);
+      throw new Error("Failed response");
+    } catch (err) {
+      setMessages((prev) => [...prev, { sender: "bot", text: "Apologies, I encountered an error connecting to my LLM backend. Please check your Groq API key configuration." }]);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   if (!isOpen) return null;
@@ -525,7 +558,7 @@ function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
 
         {currentAnalysis && (
           <div className="mb-4 p-2.5 rounded-lg bg-primary/5 border border-primary/10 text-[10px] text-muted-foreground flex justify-between items-center">
-            <span>Context Stock: <strong className="text-foreground">{currentAnalysis.companyName} ({currentAnalysis.symbol})</strong></span>
+            <span>Context Stock: <strong className="text-foreground">{currentAnalysis.companyName} ({currentAnalysis.ticker})</strong></span>
             <Badge className="text-[8px] h-4 bg-primary/10 text-primary">{currentAnalysis.recommendation}</Badge>
           </div>
         )}
@@ -542,6 +575,14 @@ function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
               </div>
             </div>
           ))}
+          {isTyping && (
+            <div className="flex flex-col items-start animate-pulse">
+              <div className="max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed bg-muted/60 text-muted-foreground rounded-tl-none border border-border/40 flex items-center gap-1.5">
+                <Loader2 className="h-3 w-3 animate-spin text-primary" />
+                <span>Copilot is thinking...</span>
+              </div>
+            </div>
+          )}
         </div>
 
         <form onSubmit={handleSend} className="flex gap-2 border-t border-border/40 pt-4 flex-shrink-0">
@@ -673,7 +714,7 @@ function CommandPalette({
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (highlightedIdx >= 0 && highlightedIdx < suggestions.length) {
-        onAnalyze(suggestions[highlightedIdx].name);
+        onAnalyze(suggestions[highlightedIdx].symbol);
       } else {
         onAnalyze(query);
       }
@@ -726,7 +767,7 @@ function CommandPalette({
               {suggestions.map((item, idx) => (
                 <div
                   key={`${item.symbol}-${idx}`}
-                  onClick={() => onAnalyze(item.name)}
+                  onClick={() => onAnalyze(item.symbol)}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer text-sm transition-colors ${
                     idx === highlightedIdx 
                       ? "bg-primary/10 text-primary font-medium" 

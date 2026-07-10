@@ -1,5 +1,11 @@
 import { create } from "zustand";
 
+interface UserProfile {
+  name: string;
+  email: string;
+  role: string;
+}
+
 interface InvestState {
   // Current Analysis State
   currentAnalysis: any | null;
@@ -11,12 +17,16 @@ interface InvestState {
   history: any[];
   isHistoryLoading: boolean;
 
+  // User Profile State
+  userProfile: UserProfile;
+
   // Actions
   analyzeCompany: (companyName: string, router: any) => Promise<void>;
   fetchHistory: () => Promise<void>;
   deleteAnalysis: (id: string) => Promise<void>;
   clearAnalysis: () => void;
   setCurrentAnalysis: (analysis: any) => void;
+  updateUserProfile: (profile: UserProfile) => void;
 }
 
 export const useInvestStore = create<InvestState>((set, get) => ({
@@ -27,6 +37,14 @@ export const useInvestStore = create<InvestState>((set, get) => ({
   
   history: [],
   isHistoryLoading: false,
+
+  userProfile: {
+    name: "Subramanyam Battari",
+    email: "subramanyam@example.com",
+    role: "Lead Investment Analyst"
+  },
+
+  updateUserProfile: (profile) => set({ userProfile: profile }),
 
   clearAnalysis: () => set({ currentAnalysis: null, error: null }),
   

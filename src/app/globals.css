@@ -128,4 +128,27 @@
   html {
     @apply font-sans;
   }
+
+  /* Premium Custom Scrollbars */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.556 0 0 / 20%);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: oklch(1 0 0 / 12%);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.556 0 0 / 45%);
+  }
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: oklch(1 0 0 / 30%);
+  }
 }

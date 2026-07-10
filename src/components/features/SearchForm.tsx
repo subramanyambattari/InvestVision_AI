@@ -103,7 +103,7 @@ export function SearchForm() {
     if (!query.trim()) return;
 
     if (highlightedIdx >= 0 && highlightedIdx < suggestions.length) {
-      triggerAnalysis(suggestions[highlightedIdx].name);
+      triggerAnalysis(suggestions[highlightedIdx].symbol);
     } else {
       triggerAnalysis(query);
     }
@@ -209,7 +209,7 @@ export function SearchForm() {
               {suggestions.map((item, idx) => (
                 <div
                   key={`${item.symbol}-${idx}`}
-                  onClick={() => triggerAnalysis(item.name)}
+                  onClick={() => triggerAnalysis(item.symbol)}
                   className={`flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-lg text-sm text-foreground/90 cursor-pointer transition-colors ${
                     idx === highlightedIdx 
                       ? "bg-primary/10 text-primary font-medium" 

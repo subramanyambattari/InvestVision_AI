@@ -1,12 +1,11 @@
-import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
+import { ChatGroq } from "@langchain/groq";
 
 /**
- * Singleton configuration for the Gemini LLM via LangChain.
- * Centralizes the model configuration for consistency across all AI agents.
+ * Singleton configuration for the Groq LLM via LangChain.
+ * Swapped from Gemini to Llama 3.3 on Groq for higher rate limits.
  */
-export const geminiModel = new ChatGoogleGenerativeAI({
-  model: "gemini-2.5-flash",
-  maxOutputTokens: 8192, // Increased from 2048 to prevent truncation of large JSON analysis schemas
+export const geminiModel = new ChatGroq({
+  model: "llama-3.3-70b-versatile",
   temperature: 0.2, // Low temperature for consistent, analytical responses
-  apiKey: process.env.GEMINI_API_KEY,
+  apiKey: process.env.GROQ_API_KEY,
 });
