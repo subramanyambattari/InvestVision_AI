@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 
 export default function DashboardPage() {
-  const { history, fetchHistory, setCurrentAnalysis } = useInvestStore();
+  const { history, fetchHistory, setCurrentAnalysis, preferences } = useInvestStore();
   const router = useRouter();
   const [movers] = useState([
     { symbol: "NVDA", price: 122.50, change: 4.80, status: "UP" },
@@ -39,7 +39,9 @@ export default function DashboardPage() {
     ? Math.round(history.reduce((acc, curr) => acc + curr.investmentScore, 0) / totalAnalyzed) 
     : 0;
   const buyRecommendations = history.filter(h => h.recommendation === "INVEST" || h.recommendation === "BUY").length;
-  const riskAlerts = history.reduce((acc, curr) => acc + (curr.risks?.length || 0), 0);
+
+  const multiplier = preferences?.riskSensitivity === "Low" ? 0.6 : preferences?.riskSensitivity === "High" ? 1.4 : 1.0;
+  const riskAlerts = Math.round(history.reduce((acc, curr) => acc + (curr.risks?.length || 0), 0) * multiplier);
 
   const handleAnalysisClick = (analysis: any) => {
     setCurrentAnalysis(analysis);

@@ -26,7 +26,8 @@ import {
   Landmark,
   Settings,
   Bell,
-  MessageSquare
+  MessageSquare,
+  LogOut
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -48,7 +49,27 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [copilotOpen, setCopilotOpen] = useState(false);
   
-  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading, userProfile } = useInvestStore();
+  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading, userProfile, preferences, logout, updatePreferences } = useInvestStore();
+
+  // Dynamic theme and style settings engine
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove("light", "dark", "glassmorphic");
+    
+    if (preferences?.theme === "light") {
+      root.classList.add("light");
+    } else if (preferences?.theme === "glassmorphic") {
+      root.classList.add("dark", "glassmorphic");
+    } else {
+      root.classList.add("dark");
+    }
+
+    if (preferences?.glassmorphism) {
+      root.classList.add("glass-borders-active");
+    } else {
+      root.classList.remove("glass-borders-active");
+    }
+  }, [preferences?.theme, preferences?.glassmorphism]);
 
   const getInitials = (name: string) => {
     return name
@@ -251,17 +272,31 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* Sidebar Footer / Profile Info */}
         <div className="p-4 border-t border-border/30 bg-muted/10">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-1">
             {sidebarOpen ? (
-              <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold font-mono">
-                  {getInitials(userProfile.name)}
+              <>
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold font-mono flex-shrink-0">
+                    {getInitials(userProfile.name)}
+                  </div>
+                  <div className="text-left overflow-hidden">
+                    <p className="text-xs font-semibold truncate max-w-[100px]">{userProfile.name}</p>
+                    <p className="text-[9px] text-muted-foreground/80 truncate max-w-[100px]">{userProfile.role}</p>
+                  </div>
                 </div>
-                <div className="text-left">
-                  <p className="text-xs font-semibold truncate max-w-[120px]">{userProfile.name}</p>
-                  <p className="text-[9px] text-muted-foreground/80 truncate max-w-[120px]">{userProfile.role}</p>
-                </div>
-              </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    if (confirm("Are you sure you want to log out?")) {
+                      logout(router);
+                    }
+                  }}
+                  className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 cursor-pointer flex-shrink-0"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </Button>
+              </>
             ) : (
               <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-purple-500 to-pink-500 flex items-center justify-center text-white text-xs font-bold font-mono mx-auto">
                 {getInitials(userProfile.name)}
@@ -317,13 +352,32 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-red-500 animate-pulse" />
             </Button>
 
+            {/* Quick Theme Toggle Button */}
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={() => {
+                const newTheme = preferences?.theme === "light" ? "dark" : "light";
+                updatePreferences({ theme: newTheme });
+              }}
+              className="h-9 w-9 rounded-xl border-border/50 bg-background hover:bg-muted/30 cursor-pointer flex items-center justify-center text-muted-foreground hover:text-foreground flex-shrink-0"
+              title={preferences?.theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+            >
+              {preferences?.theme === "light" ? (
+                <Moon className="h-4 w-4" />
+              ) : (
+                <Sun className="h-4 w-4" />
+              )}
+            </Button>
+
             {/* Copilot conversational toggle */}
             <Button
               variant="outline"
+              size="sm"
               onClick={() => setCopilotOpen(true)}
-              className="h-9 px-3 text-xs font-semibold border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary flex gap-2 items-center rounded-xl cursor-pointer"
+              className="h-9 px-3 text-xs font-semibold rounded-xl border-border/50 bg-background hover:bg-muted/30 flex gap-2 items-center cursor-pointer flex-shrink-0"
             >
-              <MessageSquare className="h-4 w-4" /> AI Copilot
+              <MessageSquare className="h-4 w-4" /> InvestVision Analyst
             </Button>
           </div>
         </header>
@@ -460,7 +514,27 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
 // Side drawers implementation
 function NotificationDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  const { history, preferences } = useInvestStore();
   if (!isOpen) return null;
+
+  const threshold = preferences?.scoreAlertThreshold ?? 70;
+  
+  // Create dynamic alerts from scanning history
+  const alertsList = history.map((h) => {
+    const isBelow = h.investmentScore < threshold;
+    return {
+      id: h.id,
+      title: isBelow ? "Under-Threshold Alert" : "Target Score Met",
+      color: isBelow ? "text-rose-500" : "text-emerald-500",
+      bgClass: isBelow ? "border-rose-500/20 bg-rose-500/5 animate-in fade-in" : "border-emerald-500/20 bg-emerald-500/5 animate-in fade-in",
+      time: "Recent scan",
+      primaryText: `${h.companyName} (${h.symbol})`,
+      subText: isBelow 
+        ? `Investment Score of ${h.investmentScore}/100 falls below your active threshold of ${threshold}/100.`
+        : `Investment Score of ${h.investmentScore}/100 successfully meets your active threshold of ${threshold}/100.`
+    };
+  });
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end animate-in fade-in duration-200">
       <div className="absolute inset-0 bg-background/40 backdrop-blur-xs" onClick={onClose} />
@@ -474,23 +548,22 @@ function NotificationDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () 
             <X className="h-4 w-4" />
           </Button>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto">
-          <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
-            <div className="flex justify-between items-start">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-green-500">Analysis Complete</span>
-              <span className="text-[9px] text-muted-foreground">Just now</span>
+        <div className="flex-1 space-y-4 overflow-y-auto pr-1">
+          {alertsList.map((a) => (
+            <div key={a.id} className={`p-3.5 rounded-xl border space-y-1 transition-all ${a.bgClass}`}>
+              <div className="flex justify-between items-start">
+                <span className={`text-[10px] uppercase font-bold tracking-wider ${a.color}`}>{a.title}</span>
+                <span className="text-[9px] text-muted-foreground">{a.time}</span>
+              </div>
+              <p className="text-xs font-semibold text-foreground">{a.primaryText}</p>
+              <p className="text-[10px] text-muted-foreground/80 leading-relaxed">{a.subText}</p>
             </div>
-            <p className="text-xs font-medium text-foreground">Tesla Inc. analysis generated successfully.</p>
-            <p className="text-[10px] text-muted-foreground">SWOT, risk scoring, and recommendation index updated.</p>
-          </div>
-          <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
-            <div className="flex justify-between items-start">
-              <span className="text-[10px] uppercase font-bold tracking-wider text-yellow-500">System Alert</span>
-              <span className="text-[9px] text-muted-foreground">2 hrs ago</span>
-            </div>
-            <p className="text-xs font-medium text-foreground">Watchlist changes detected.</p>
-            <p className="text-[10px] text-muted-foreground">NVIDIA Corp. price crossed target threshold of $120.00.</p>
-          </div>
+          ))}
+          {alertsList.length === 0 && (
+            <p className="text-center py-20 text-xs text-muted-foreground">
+              No recent scans found to generate score alerts.
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -499,7 +572,7 @@ function NotificationDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 
 function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [messages, setMessages] = useState<Array<{ sender: "user" | "bot"; text: string }>>([
-    { sender: "bot", text: "Hello! I am your AI Copilot. Ask me any questions about stock financials, competitor analysis, or report data. How can I help you today?" }
+    { sender: "bot", text: "Hello! I am your InvestVision Analyst. Ask me any questions about stock financials, competitor analysis, or report data. How can I help you today?" }
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -549,7 +622,7 @@ function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
         <div className="flex items-center justify-between border-b border-border/40 pb-4 mb-4">
           <div className="flex items-center gap-2">
             <Sparkles className="h-5 w-5 text-primary animate-pulse" />
-            <h3 className="font-semibold text-base">AI Copilot Chat</h3>
+            <h3 className="font-semibold text-base">InvestVision Analyst</h3>
           </div>
           <Button variant="ghost" size="icon" onClick={onClose} className="h-8 w-8 cursor-pointer">
             <X className="h-4 w-4" />
@@ -579,7 +652,7 @@ function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
             <div className="flex flex-col items-start animate-pulse">
               <div className="max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed bg-muted/60 text-muted-foreground rounded-tl-none border border-border/40 flex items-center gap-1.5">
                 <Loader2 className="h-3 w-3 animate-spin text-primary" />
-                <span>Copilot is thinking...</span>
+                <span>Analyst is thinking...</span>
               </div>
             </div>
           )}
@@ -588,10 +661,10 @@ function CopilotDrawer({ isOpen, onClose }: { isOpen: boolean; onClose: () => vo
         <form onSubmit={handleSend} className="flex gap-2 border-t border-border/40 pt-4 flex-shrink-0">
           <Input
             type="text"
-            placeholder="Ask Copilot a question..."
             value={inputValue}
             onChange={(e) => setInputValue(e.target.value)}
-            className="flex-1 text-xs h-9 rounded-xl"
+            placeholder="Ask InvestVision Analyst a question..."
+            className="flex-1 text-xs h-9 rounded-xl border-border/50 bg-muted/20"
           />
           <Button type="submit" size="sm" className="h-9 px-4 rounded-xl cursor-pointer">
             Send

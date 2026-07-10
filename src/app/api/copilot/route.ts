@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     const messages = [];
 
     // 1. System instruction
-    let systemPrompt = `You are InvestVision Pro's institutional-grade AI Copilot assistant. 
+    let systemPrompt = `You are InvestVision Pro's institutional-grade InvestVision Analyst assistant. 
 Your purpose is to assist users with stock analysis, financial queries, SWOT details, and general investment research. 
 Keep your answers professional, direct, analytical, and concise. Avoid disclaimers about not giving financial advice on every single message.`;
 

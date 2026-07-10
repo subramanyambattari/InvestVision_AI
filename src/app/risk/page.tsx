@@ -11,16 +11,16 @@ import {
 } from "lucide-react";
 
 export default function RiskPage() {
-  const { currentAnalysis } = useInvestStore();
+  const { currentAnalysis, preferences } = useInvestStore();
 
   const hasContext = !!currentAnalysis;
   const companyName = currentAnalysis?.companyName || "Tesla Inc.";
   const symbol = currentAnalysis?.ticker || "TSLA";
   const score = currentAnalysis?.investmentScore || 68;
 
-  // Dynamically generate risk bars based on actual investment score!
-  // Higher score = Lower risk values.
-  const baseRiskFactor = 100 - score;
+  // Dynamically generate risk factors based on investment score and sensitivity modifier!
+  const sensitivityMultiplier = preferences?.riskSensitivity === "Low" ? 0.6 : preferences?.riskSensitivity === "High" ? 1.4 : 1.0;
+  const baseRiskFactor = (100 - score) * sensitivityMultiplier;
 
   const riskCategories = [
     { 
