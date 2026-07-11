@@ -9,6 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 export function HistoryClient() {
   const { history, isHistoryLoading, fetchHistory, deleteAnalysis, setCurrentAnalysis } = useInvestStore();
@@ -16,6 +17,7 @@ export function HistoryClient() {
   
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const itemsPerPage = 6;
 
   // Fetch history on mount if it's empty
@@ -41,14 +43,19 @@ export function HistoryClient() {
     router.push("/dashboard");
   };
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
+  const handleDeleteClick = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    if (confirm("Are you sure you want to delete this analysis?")) {
-      await deleteAnalysis(id);
+    setConfirmDeleteId(id);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (confirmDeleteId) {
+      await deleteAnalysis(confirmDeleteId);
       // Adjust pagination if deleting the last item on a page
       if (currentItems.length === 1 && currentPage > 1) {
         setCurrentPage(currentPage - 1);
       }
+      setConfirmDeleteId(null);
     }
   };
 
@@ -143,7 +150,7 @@ export function HistoryClient() {
                       variant="ghost" 
                       size="icon"
                       className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-opacity ml-auto"
-                      onClick={(e) => handleDelete(item.id, e)}
+                      onClick={(e) => handleDeleteClick(item.id, e)}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -179,6 +186,18 @@ export function HistoryClient() {
           )}
         </>
       )}
+
+      {/* Custom Confirm Delete Modal */}
+      <ConfirmDialog
+        isOpen={confirmDeleteId !== null}
+        onClose={() => setConfirmDeleteId(null)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Analysis Report?"
+        description="This action is permanent and cannot be undone. The report will be deleted from your secure investment ledger."
+        confirmText="Delete"
+        cancelText="Cancel"
+        isDestructive={true}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useSession, signOut } from "next-auth/react";
 import { 
   LayoutDashboard, 
   History, 
@@ -34,6 +35,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useInvestStore } from "@/store/useInvestStore";
 import { Navbar } from "./Navbar";
+import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -43,19 +45,55 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   // Mobile drawer open state
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   // Command palette state
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   // Right side Drawers
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [copilotOpen, setCopilotOpen] = useState(false);
   
-  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading, userProfile, preferences, logout, updatePreferences } = useInvestStore();
+  const { data: session, status } = useSession();
+  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading, userProfile, preferences, logout, updatePreferences, isLoggedIn } = useInvestStore();
+
+  // Sync session state to Zustand store
+  useEffect(() => {
+    if (status === "authenticated" && session?.user) {
+      useInvestStore.getState().loginUser({
+        name: session.user.name || "Authenticated User",
+        email: session.user.email || "",
+        role: "Lead Investment Analyst"
+      });
+    } else if (status === "unauthenticated") {
+      useInvestStore.setState({ isLoggedIn: false });
+    }
+  }, [session, status]);
+
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    // Prevent redirecting while next-auth session is loading
+    if (status === "loading") return;
+    const publicRoutes = ["/login", "/signup", "/forgot-password", "/"];
+    const isPublic = publicRoutes.includes(pathname);
+    if (!isLoggedIn && !isPublic) {
+      router.push("/login");
+    }
+  }, [isLoggedIn, pathname, router, status]);
+
+  // Redirect to dashboard if logged in and accessing auth screens
+  useEffect(() => {
+    if (status === "loading") return;
+    const authPages = ["/login", "/signup", "/forgot-password"];
+    if (isLoggedIn && authPages.includes(pathname)) {
+      router.push("/dashboard");
+    }
+  }, [isLoggedIn, pathname, router, status]);
 
   // Dynamic theme and style settings engine
   useEffect(() => {
     const root = document.documentElement;
+    root.classList.add("no-transitions");
+
     root.classList.remove("light", "dark", "glassmorphic");
-    
     if (preferences?.theme === "light") {
       root.classList.add("light");
     } else if (preferences?.theme === "glassmorphic") {
@@ -69,6 +107,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     } else {
       root.classList.remove("glass-borders-active");
     }
+
+    // Force layout reflow
+    void root.offsetHeight;
+
+    setTimeout(() => {
+      root.classList.remove("no-transitions");
+    }, 0);
   }, [preferences?.theme, preferences?.glassmorphism]);
 
   const getInitials = (name: string) => {
@@ -82,8 +127,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   // Load history on mount to feed the sidebar "Recent Analyses" list
   useEffect(() => {
-    fetchHistory();
-  }, [fetchHistory]);
+    if (isLoggedIn) {
+      fetchHistory();
+    }
+  }, [fetchHistory, isLoggedIn]);
 
   // Monitor Cmd+K/Ctrl+K shortcut
   useEffect(() => {
@@ -104,6 +151,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   const recentAnalyses = Array.isArray(history) ? history.slice(0, 5) : [];
+
+  const publicRoutes = ["/login", "/signup", "/forgot-password", "/"];
+  const isPublicLayout = publicRoutes.includes(pathname);
+
+  if (isPublicLayout) {
+    return <div className="min-h-screen w-full bg-background overflow-hidden relative">{children}</div>;
+  }
 
   return (
     <div className="relative min-h-screen flex bg-background text-foreground transition-all duration-300">
@@ -288,9 +342,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   variant="ghost"
                   size="icon"
                   onClick={() => {
-                    if (confirm("Are you sure you want to log out?")) {
-                      logout(router);
-                    }
+                    logout(router);
+                    signOut({ callbackUrl: "/login" });
                   }}
                   className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 cursor-pointer flex-shrink-0"
                 >
@@ -358,7 +411,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               size="icon"
               onClick={() => {
                 const newTheme = preferences?.theme === "light" ? "dark" : "light";
+                const root = document.documentElement;
+                
+                root.classList.add("no-transitions");
+                root.classList.remove("light", "dark", "glassmorphic");
+                if (newTheme === "light") {
+                  root.classList.add("light");
+                } else {
+                  root.classList.add("dark");
+                }
+                
+                void root.offsetHeight;
                 updatePreferences({ theme: newTheme });
+                
+                setTimeout(() => {
+                  root.classList.remove("no-transitions");
+                }, 0);
               }}
               className="h-9 w-9 rounded-xl border-border/50 bg-background hover:bg-muted/30 cursor-pointer flex items-center justify-center text-muted-foreground hover:text-foreground flex-shrink-0"
               title={preferences?.theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
@@ -488,7 +556,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         {/* 3. Main Workspace Area */}
         <main className="flex-1 overflow-y-auto px-4 py-6 md:px-8 md:py-8">
-          {children}
+          {isLoading ? (
+            <DashboardSkeleton />
+          ) : (
+            children
+          )}
         </main>
       </div>
 

@@ -26,6 +26,7 @@ interface InvestState {
   isHistoryLoading: boolean;
 
   // User Profile State
+  isLoggedIn: boolean;
   userProfile: UserProfile;
 
   // System Preferences State
@@ -39,6 +40,7 @@ interface InvestState {
   setCurrentAnalysis: (analysis: any) => void;
   updateUserProfile: (profile: UserProfile) => void;
   updatePreferences: (prefs: Partial<Preferences>) => void;
+  loginUser: (profile: UserProfile) => void;
   logout: (router: any) => void;
 }
 
@@ -53,10 +55,11 @@ export const useInvestStore = create<InvestState>()(
       history: [],
       isHistoryLoading: false,
 
+      isLoggedIn: false,
       userProfile: {
-        name: "Subramanyam Battari",
-        email: "subramanyam@example.com",
-        role: "Lead Investment Analyst"
+        name: "Guest Analyst",
+        email: "guest@example.com",
+        role: "Guest Mode"
       },
 
       preferences: {
@@ -72,9 +75,12 @@ export const useInvestStore = create<InvestState>()(
         preferences: { ...state.preferences, ...prefs }
       })),
 
+      loginUser: (profile) => set({ isLoggedIn: true, userProfile: profile }),
+
       logout: (router) => {
         // Clear state and storage
         set({
+          isLoggedIn: false,
           currentAnalysis: null,
           history: [],
           userProfile: {
@@ -90,7 +96,7 @@ export const useInvestStore = create<InvestState>()(
           }
         });
         localStorage.removeItem("invest-storage");
-        router.push("/");
+        router.push("/login");
       },
 
       clearAnalysis: () => set({ currentAnalysis: null, error: null }),
@@ -116,8 +122,8 @@ export const useInvestStore = create<InvestState>()(
         try {
           set({ isLoading: true, loadingStage: "Searching latest market news...", error: null, currentAnalysis: null });
           
-          // Navigate to dashboard immediately to show the loading skeleton/stages
-          router.push("/dashboard");
+          // Navigate to research workspace immediately to show the loading skeleton/stages
+          router.push("/research");
 
           const stages = [
             "Analyzing financials & balance sheets...",

@@ -16,6 +16,8 @@ import {
   Loader2
 } from "lucide-react";
 
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+
 export default function SettingsPage() {
   const router = useRouter();
   const { userProfile, updateUserProfile, preferences, updatePreferences, logout } = useInvestStore();
@@ -32,6 +34,7 @@ export default function SettingsPage() {
   const [riskSensitivity, setRiskSensitivity] = useState("High");
 
   const [saved, setSaved] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   // Load preferences from store safely on client mount
   useEffect(() => {
@@ -65,9 +68,7 @@ export default function SettingsPage() {
   };
 
   const handleLogOut = () => {
-    if (confirm("Are you sure you want to log out of InvestVision Pro?")) {
-      logout(router);
-    }
+    setShowLogoutConfirm(true);
   };
 
   return (
@@ -243,6 +244,18 @@ export default function SettingsPage() {
           </Button>
         </div>
       </form>
+
+      {/* Logout Confirmation Modal */}
+      <ConfirmDialog
+        isOpen={showLogoutConfirm}
+        onClose={() => setShowLogoutConfirm(false)}
+        onConfirm={() => logout(router)}
+        title="Log Out of InvestVision Pro?"
+        description="You will be securely logged out and your current session workspace parameters will clear."
+        confirmText="Log Out"
+        cancelText="Cancel"
+        isDestructive={true}
+      />
     </div>
   );
 }

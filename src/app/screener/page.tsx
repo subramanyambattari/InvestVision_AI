@@ -200,8 +200,8 @@ export default function ScreenerPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/25">
-                {sortedStocks.map((stock) => (
-                  <tr key={stock.symbol} className="hover:bg-muted/10 transition-colors">
+                {sortedStocks.map((stock, idx) => (
+                  <tr key={`${stock.symbol}-${idx}`} className="hover:bg-muted/10 transition-colors">
                     <td className="p-4">
                       <p className="font-bold text-foreground">{stock.symbol}</p>
                       <p className="text-[10px] text-muted-foreground">{stock.name}</p>
