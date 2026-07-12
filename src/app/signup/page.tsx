@@ -216,7 +216,7 @@ export default function SignUpPage() {
                   readOnly
                   onFocus={(e) => e.target.removeAttribute('readonly')}
                   autoComplete="off"
-                  className="pl-10 h-10 rounded-xl bg-muted/10 border-border/50 text-xs focus-visible:ring-primary/40"
+                  className="pl-10 h-10 rounded-xl bg-muted/10 border-border/50 text-xs focus-visible:ring-primary/40 [&:-webkit-autofill]:!shadow-[0_0_0_1000px_#09090b_inset] [&:-webkit-autofill]:![-webkit-text-fill-color:#e4e4e7] [&:-webkit-autofill]:!border-zinc-700"
                 />
               </div>
             </div>

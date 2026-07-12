@@ -161,21 +161,35 @@
     background: oklch(1 0 0 / 30%);
   }
 
-  /* Browser Autofill styles override to respect Dark Mode theme */
+  /* ─── Browser Autofill Override (Dark Theme) ─── */
+  /* Suppresses Chrome/Edge blue autofill highlight & white borders */
   input:-internal-autofill-selected,
   input:-webkit-autofill,
-  input:-webkit-autofill:hover, 
-  input:-webkit-autofill:focus, 
-  input:-webkit-autofill:active,
-  input:autofill,
-  input:autofill:hover, 
-  input:autofill:focus, 
-  input:autofill:active {
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active {
+    /* Inset shadow paints over the browser yellow/white autofill background */
     -webkit-box-shadow: 0 0 0 1000px #09090b inset !important;
-    -webkit-text-fill-color: #ffffff !important;
     box-shadow: 0 0 0 1000px #09090b inset !important;
-    text-fill-color: #ffffff !important;
-    border: 1px solid rgba(63, 63, 70, 0.4) !important;
-    transition: background-color 5000s ease-in-out 0s;
+    /* Force white text on the dark inset */
+    -webkit-text-fill-color: #e4e4e7 !important;
+    /* Force border to match our dark input style */
+    border-color: rgba(63, 63, 70, 0.5) !important;
+    outline: none !important;
+    /* Delay any background-color transition so browser can't flash it */
+    transition: background-color 9999s ease-in-out 0s, 
+                border-color 0s,
+                box-shadow 0s !important;
+    caret-color: #e4e4e7;
+  }
+
+  /* Standard (non-webkit) autofill support */
+  input:autofill {
+    -webkit-box-shadow: 0 0 0 1000px #09090b inset !important;
+    box-shadow: 0 0 0 1000px #09090b inset !important;
+    -webkit-text-fill-color: #e4e4e7 !important;
+    border-color: rgba(63, 63, 70, 0.5) !important;
+    outline: none !important;
+    transition: background-color 9999s ease-in-out 0s !important;
   }
 }
