@@ -3,11 +3,13 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, History, Sun, Moon, Info } from "lucide-react";
+import { Search, History, Sun, Moon, Info, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useSession, signOut } from "next-auth/react";
 
 export function Navbar() {
   const pathname = usePathname();
+  const { data: session, status } = useSession();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
 
   useEffect(() => {
@@ -55,31 +57,37 @@ export function Navbar() {
           >
             Home
           </Link>
-          <Link
-            href="/dashboard"
-            className={`transition-colors hover:text-foreground ${
-              pathname === "/dashboard" ? "text-foreground font-semibold" : "text-muted-foreground"
-            }`}
-          >
-            Dashboard
-          </Link>
-          <Link
-            href="/history"
-            className={`transition-colors hover:text-foreground ${
-              pathname === "/history" ? "text-foreground font-semibold" : "text-muted-foreground"
-            }`}
-          >
-            History
-          </Link>
+          {status === "authenticated" && (
+            <>
+              <Link
+                href="/dashboard"
+                className={`transition-colors hover:text-foreground ${
+                  pathname === "/dashboard" ? "text-foreground font-semibold" : "text-muted-foreground"
+                }`}
+              >
+                Dashboard
+              </Link>
+              <Link
+                href="/history"
+                className={`transition-colors hover:text-foreground ${
+                  pathname === "/history" ? "text-foreground font-semibold" : "text-muted-foreground"
+                }`}
+              >
+                History
+              </Link>
+            </>
+          )}
         </nav>
 
         {/* Global Action items */}
         <div className="flex items-center gap-2 md:gap-3">
-          <Link href="/history" className="md:hidden">
-            <Button variant="ghost" size="icon" className="h-9 w-9">
-              <History className="h-4.5 w-4.5 text-muted-foreground" />
-            </Button>
-          </Link>
+          {status === "authenticated" && (
+            <Link href="/history" className="md:hidden">
+              <Button variant="ghost" size="icon" className="h-9 w-9">
+                <History className="h-4.5 w-4.5 text-muted-foreground" />
+              </Button>
+            </Link>
+          )}
 
           {/* GitHub Project link */}
           <a
@@ -108,12 +116,38 @@ export function Navbar() {
               <Moon className="h-4.5 w-4.5" />
             )}
           </Button>
-          
-          <Link href="/">
-            <Button variant="ghost" size="sm" className="hidden md:flex gap-2 text-muted-foreground hover:text-foreground">
-              <Search className="h-4 w-4" /> Analyze New
-            </Button>
-          </Link>
+
+          {status === "authenticated" ? (
+            <>
+              <Link href="/dashboard" className="hidden sm:inline-block">
+                <Button size="sm" className="rounded-xl h-9 text-xs font-semibold cursor-pointer">
+                  Dashboard
+                </Button>
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => signOut({ callbackUrl: "/login" })}
+                className="h-9 w-9 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                title="Sign Out"
+              >
+                <LogOut className="h-4.5 w-4.5" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link href="/login">
+                <Button variant="ghost" size="sm" className="h-9 text-xs font-semibold text-muted-foreground hover:text-foreground cursor-pointer">
+                  Sign In
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button size="sm" className="rounded-xl h-9 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground cursor-pointer shadow-md">
+                  Sign Up
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

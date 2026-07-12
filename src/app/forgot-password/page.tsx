@@ -11,17 +11,34 @@ export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
 
     setLoading(true);
+    setErrorMsg("");
 
-    setTimeout(() => {
+    try {
+      const res = await fetch("/api/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setSuccess(true);
+      } else {
+        setErrorMsg(data.error || "Failed to send reset instructions.");
+      }
+    } catch (err) {
+      setErrorMsg("An unexpected error occurred.");
+    } finally {
       setLoading(false);
-      setSuccess(true);
-    }, 1500);
+    }
   };
 
   return (
@@ -62,6 +79,11 @@ export default function ForgotPasswordPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {errorMsg && (
+                <p className="text-center text-[10px] font-bold text-rose-500 bg-rose-500/10 border border-rose-500/20 py-1.5 rounded-lg">
+                  {errorMsg}
+                </p>
+              )}
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block pl-1">
                   Email Address
@@ -74,6 +96,9 @@ export default function ForgotPasswordPage() {
                     placeholder="name@company.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
+                    readOnly
+                    onFocus={(e) => e.target.removeAttribute('readonly')}
+                    autoComplete="off"
                     className="pl-10 h-10 rounded-xl bg-muted/10 border-border/50 text-xs focus-visible:ring-primary/40"
                   />
                 </div>

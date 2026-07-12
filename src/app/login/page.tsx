@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Sparkles, Mail, Lock, Eye, EyeOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -62,6 +63,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-black relative p-4 overflow-hidden">
+      <ThemeToggle />
       {/* Decorative gradient glowing spots */}
       <div className="absolute top-[-10%] left-[-15%] w-[50%] h-[50%] bg-purple-500/10 rounded-full blur-[120px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-15%] w-[50%] h-[50%] bg-blue-500/10 rounded-full blur-[120px] pointer-events-none" />
@@ -158,12 +160,15 @@ export default function LoginPage() {
               </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
+                 <Input
                   required
                   type="email"
                   placeholder="name@company.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  readOnly
+                  onFocus={(e) => e.target.removeAttribute('readonly')}
+                  autoComplete="off"
                   className="pl-10 h-10 rounded-xl bg-muted/10 border-border/50 text-xs focus-visible:ring-primary/40 focus-visible:border-primary"
                 />
               </div>
@@ -189,6 +194,9 @@ export default function LoginPage() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  readOnly
+                  onFocus={(e) => e.target.removeAttribute('readonly')}
+                  autoComplete="new-password"
                   className="pl-10 pr-10 h-10 rounded-xl bg-muted/10 border-border/50 text-xs focus-visible:ring-primary/40 focus-visible:border-primary"
                 />
                 <button

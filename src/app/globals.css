@@ -160,4 +160,22 @@
   .dark ::-webkit-scrollbar-thumb:hover {
     background: oklch(1 0 0 / 30%);
   }
+
+  /* Browser Autofill styles override to respect Dark Mode theme */
+  input:-internal-autofill-selected,
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover, 
+  input:-webkit-autofill:focus, 
+  input:-webkit-autofill:active,
+  input:autofill,
+  input:autofill:hover, 
+  input:autofill:focus, 
+  input:autofill:active {
+    -webkit-box-shadow: 0 0 0 1000px #09090b inset !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 0 0 1000px #09090b inset !important;
+    text-fill-color: #ffffff !important;
+    border: 1px solid rgba(63, 63, 70, 0.4) !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }
