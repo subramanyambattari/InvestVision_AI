@@ -49,14 +49,7 @@ export function Navbar() {
 
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <Link
-            href="/"
-            className={`transition-colors hover:text-foreground ${
-              pathname === "/" ? "text-foreground font-semibold" : "text-muted-foreground"
-            }`}
-          >
-            Home
-          </Link>
+
           {status === "authenticated" && (
             <>
               <Link
@@ -127,7 +120,7 @@ export function Navbar() {
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={() => signOut({ callbackUrl: "/login" })}
+                onClick={() => signOut({ callbackUrl: "/" })}
                 className="h-9 w-9 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
                 title="Sign Out"
               >

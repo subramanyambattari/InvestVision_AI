@@ -53,7 +53,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [copilotOpen, setCopilotOpen] = useState(false);
   
   const { data: session, status } = useSession();
-  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading, userProfile, preferences, logout, updatePreferences, isLoggedIn } = useInvestStore();
+  const { history, fetchHistory, setCurrentAnalysis, analyzeCompany, isLoading, userProfile, preferences, logout, updatePreferences, isLoggedIn, isLoggingOut } = useInvestStore();
 
   // Sync session state to Zustand store
   useEffect(() => {
@@ -74,15 +74,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     if (status === "loading") return;
     const publicRoutes = ["/login", "/signup", "/forgot-password", "/"];
     const isPublic = publicRoutes.includes(pathname);
-    if (!isLoggedIn && !isPublic) {
+    if (!isLoggedIn && !isPublic && !isLoggingOut) {
       router.push("/login");
     }
-  }, [isLoggedIn, pathname, router, status]);
+  }, [isLoggedIn, pathname, router, status, isLoggingOut]);
 
-  // Redirect to dashboard if logged in and accessing auth screens
+  // Redirect to dashboard if logged in and on auth/landing pages
   useEffect(() => {
     if (status === "loading") return;
-    const authPages = ["/login", "/signup", "/forgot-password"];
+    const authPages = ["/login", "/signup", "/forgot-password", "/"];
     if (isLoggedIn && authPages.includes(pathname)) {
       router.push("/dashboard");
     }
@@ -343,7 +343,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   size="icon"
                   onClick={() => {
                     logout(router);
-                    signOut({ callbackUrl: "/login" });
+                    signOut({ callbackUrl: "/" });
                   }}
                   className="h-7 w-7 text-muted-foreground hover:text-red-500 hover:bg-red-500/10 cursor-pointer flex-shrink-0"
                 >

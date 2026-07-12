@@ -20,6 +20,7 @@ interface InvestState {
   isLoading: boolean;
   loadingStage: string | null;
   error: string | null;
+  isLoggingOut: boolean;
   
   // History State
   history: any[];
@@ -51,6 +52,7 @@ export const useInvestStore = create<InvestState>()(
       isLoading: false,
       loadingStage: null,
       error: null,
+      isLoggingOut: false,
       
       history: [],
       isHistoryLoading: false,
@@ -78,6 +80,7 @@ export const useInvestStore = create<InvestState>()(
       loginUser: (profile) => set({ isLoggedIn: true, userProfile: profile }),
 
       logout: (router) => {
+        set({ isLoggingOut: true });
         // Clear state and storage
         set({
           isLoggedIn: false,
@@ -96,7 +99,7 @@ export const useInvestStore = create<InvestState>()(
           }
         });
         localStorage.removeItem("invest-storage");
-        router.push("/login");
+        router.push("/");
       },
 
       clearAnalysis: () => set({ currentAnalysis: null, error: null }),
